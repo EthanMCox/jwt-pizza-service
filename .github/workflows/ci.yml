@@ -153,3 +153,13 @@ jobs:
           -H "Authorization: Bearer ${{ secrets.GRAFANA_ACCESS_TOKEN }}" \
           -H "Content-Type: application/json" \
           -d '{"dashboardUID":"et2rdg8", "tags":["backend","production"], "text":"Version '"$version"' deployed" }'
+
+  dastardly:
+    name: Dastardly DAST Scan
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Dastardly Action Step
+        uses: PortSwigger/dastardly-github-action@main
+        with:
+          target-url: 'https://pizza-service.ethancox.click'
