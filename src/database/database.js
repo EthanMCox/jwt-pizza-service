@@ -61,7 +61,7 @@ class DB {
     try {
       const userResult = await this.query(connection, `SELECT * FROM user WHERE email=?`, [email]);
       const user = userResult[0];
-      if (!user || (password && !(await bcrypt.compare(password, user.password)))) {
+      if (!user || !password || !(await bcrypt.compare(password, user.password))) {
         throw new StatusCodeError('unknown user', 404);
       }
 
@@ -99,7 +99,13 @@ class DB {
         const query = `UPDATE user SET ${setClauses.join(', ')} WHERE id=?`;
         await this.query(connection, query, values);
       }
-      return this.getUser(email, password);
+      const updatedResult = await this.query(connection, `SELECT * FROM user WHERE id=?`, [userId]);
+      const updatedUser = updatedResult[0];
+      const roleResult = await this.query(connection, `SELECT * FROM userRole WHERE userId=?`, [userId]);
+      const roles = roleResult.map((r) => {
+        return { objectId: r.objectId || undefined, role: r.role };
+      });
+      return { ...updatedUser, roles: roles, password: undefined };
     } finally {
       connection.end();
     }

@@ -87,6 +87,9 @@ authRouter.put(
   authRateLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ message: 'email and password are required' });
+    }
     let user;
     try {
       user = await DB.getUser(email, password);
